@@ -23,7 +23,6 @@ final class BreathingView extends View {
     BreathingView(Context context) {
         super(context);
         setContentDescription("Box breathing. Tap to start or pause");
-        setBackgroundColor(context.getColor(R.color.background));
         square.setColor(context.getColor(R.color.mint));
         square.setStrokeWidth(3 * getResources().getDisplayMetrics().density);
         label.setTextAlign(Paint.Align.CENTER);
