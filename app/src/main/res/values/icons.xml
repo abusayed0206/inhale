@@ -1,4 +1,3 @@
 <resources>
-    <item type="drawable" name="c">#0E1116</item>
     <item type="drawable" name="i">@drawable/b</item>
 </resources>
