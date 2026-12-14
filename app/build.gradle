@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keyFile = System.getenv('INHALE_KEY_FILE')
+
+android {
+    namespace 'dev.abusayed.inhale'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'dev.abusayed.inhale'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        resourceConfigurations += ['en']
+    }
+
+    signingConfigs {
+        if (keyFile) {
+            release {
+                storeFile file(keyFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keyFile) signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
