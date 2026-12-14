@@ -1,3 +1,4 @@
+// Sign through the SDK engine to avoid the CLI's page padding.
 import com.android.apksig.DefaultApkSignerEngine;
 import com.android.apksig.util.DataSources;
 import java.io.File;

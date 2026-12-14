@@ -1,4 +1,4 @@
-"""Recompress the unsigned APK and leave resources.arsc stored at offset 44."""
+"""Recompress with Zopfli and place the resource table first for four-byte alignment."""
 from pathlib import Path
 import sys
 import zipfile

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run this before loading signing secrets. Only change the standalone APK.
+# Strip DEX debug data before loading secrets and check that instructions survive the round trip.
 set -euo pipefail
 dir="$RUNNER_TEMP/smali"
 mkdir -p "$dir/lib"
@@ -7,7 +7,7 @@ while read -r hash path; do
     jar="$dir/lib/${path##*/}"
     curl -fsSL --retry 3 "https://repo.maven.apache.org/maven2/$path" -o "$jar"
     echo "$hash  $jar" | sha256sum -c -
-done < .github/smali.sha256
+done < tools/smali.sha256
 
 unzip -p app/build/outputs/apk/release/app-release-unsigned.apk classes.dex > "$dir/original.dex"
 disassemble() {

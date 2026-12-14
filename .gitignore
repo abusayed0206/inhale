@@ -5,3 +5,13 @@ build/
 .gradle/
 .idea/
 *.iml
+.vscode/
+*.ipr
+*.iws
+*.p12
+*.pfx
+*.apk
+*.aab
+*.idsig
+**/out/
+__pycache__/

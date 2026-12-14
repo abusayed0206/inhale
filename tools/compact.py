@@ -1,4 +1,4 @@
-"""Remove optional alignment padding from a v2-only APK before verification."""
+"""Remove optional v2 padding to save space without changing the signed payload."""
 from pathlib import Path
 from struct import pack, unpack_from
 import sys

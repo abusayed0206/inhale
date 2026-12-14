@@ -14,18 +14,23 @@ jobs:
     outputs:
       signed: ${{ steps.build.outputs.signed }}
     steps:
-      - uses: actions/checkout@v6
+      - name: Check out source
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v5
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v5
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.14.3'
-      - run: gradle assembleRelease bundleRelease
-      - uses: actions/setup-python@v5
+      - name: Build unsigned artifacts
+        run: gradle assembleRelease bundleRelease
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install verified packaging tools
@@ -33,7 +38,8 @@ jobs:
           echo 'zopfli==0.2.3.post1 --hash=sha256:9ba214f4f45bec195ee8559651154d3ac2932470b9d91c5715fc29c013349f8c' | python -m pip install --only-binary=:all: --require-hashes -r /dev/stdin
           curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$RUNNER_TEMP/bundletool.jar"
           echo "378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
-      - run: bash .github/strip-debug.sh
+      - name: Check DEX round trip
+        run: bash tools/strip-debug.sh
       - name: Optimize, sign and verify artifacts
         id: build
         shell: bash
@@ -50,37 +56,28 @@ jobs:
                 -z "$APK_KEYSTORE_BASE64" || -z "$APK_KEYSTORE_PASSWORD" || -z "$APK_KEY_ALIAS" ]]; then
             exit 0
           fi
-          bash .github/sign.sh
-      - name: Report APK size
+          bash tools/sign.sh
+      - name: Report artifact sizes
+        shell: bash
         run: |
           {
-            echo '### Version 1.0.0 size measurements'
-            echo '| Change | Signed APK bytes |'
+            echo '### Artifact sizes'
+            echo '| Artifact | Bytes |'
             echo '| --- | ---: |'
-            echo '| Baseline (a83d5c3) | 11764 |'
-            echo '| Packaging and signing (8edc317) | 11499 |'
-            echo '| Inline cues (17d9373) | 11199 |'
-            echo '| View and timer (44de313) | 11023 |'
-            echo '| Framework theme (1637762) | 10935 |'
-            echo '| Remove padding (35b0dc4) | 9347 |'
-            echo '| P-256 signing (ec73e03) | 7448 |'
-            echo '| Simplified drawing and prompt (59afea3) | 7121 |'
-            echo '| Minimal manifest (a26dcb6) | 7088 |'
-            echo '| Shared vector and inline resources (bb9f1f7) | 6116 |'
-            echo '| Track and moving dot (17d9556) | 6360 |'
-            echo '| Strip metadata, Zopfli and unpadded signing (5fd2b89 comparison) | 5893 |'
-            echo '| Single drawable type and no compile SDK metadata | 5665 |'
-            echo '| Shared paint, short activity and no javac debug info | 5557 |'
-            echo '| Without default R8 rules (no saving) | 5557 |'
-            echo '| Verified smali round-trip (a467637) | 5413 |'
+            stat --format='| APK | %s |' app/build/outputs/apk/release/*.apk
+            stat --format='| AAB | %s |' app/build/outputs/bundle/release/*.aab
             echo ''
-            echo '### Current artifacts'
+            echo '### Signed APK naming comparison'
+            echo '| Configuration | Bytes |'
+            echo '| --- | ---: |'
+            echo '| Original (faf965d) | 5414 |'
+            echo ''
             echo '```'
-            stat --format='%n weighs %s bytes' app/build/outputs/{apk/release/*.apk,bundle/release/*.aab}
             unzip -lv app/build/outputs/apk/release/*.apk
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
         with:
           name: inhale
           path: |
@@ -93,9 +90,16 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - name: Download Android artifacts
+        uses: actions/download-artifact@v4
         with:
           name: inhale
-      - env:
+      - name: Publish versioned files with generated notes
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes apk/release/*.apk bundle/release/*.aab
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mv apk/release/*.apk "inhale-$version.apk"
+          mv bundle/release/*.aab "inhale-$version.aab"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --generate-notes "inhale-$version.apk" "inhale-$version.aab"
