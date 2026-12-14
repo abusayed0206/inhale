@@ -11,20 +11,20 @@
 - Repo: github.com/abusayed0206/inhale (public), license MIT
 
 ## Behaviour
-- Box-breathing cycle, 4 s per phase: Inhale → Hold → Exhale → Hold, repeating forever.
-- Inhale: square scales smoothly from 40% to 100% of its max size (ease-in-out). Exhale: back to 40%. Hold: stays still.
-- In the center: the phase word (`Inhale`, `Hold`, `Exhale`, `Hold`) and below it the whole-second countdown (4, 3, 2, 1).
-- Tap anywhere to pause or resume. While paused, show `Tap to start` and the square rests at 40%. The app starts paused.
-- Keep the screen on only while it is running.
-- Pause when the app goes to the background (onPause).
-- Screen readers: announce the phase word when it changes; the view's content description is "Box breathing. Tap to start or pause".
+- Repeat Inhale, Hold, Exhale, Hold for four seconds each. Show the phase and a 4, 3, 2, 1 countdown while running.
+- Grow the square from 40% to 100% on inhale, hold it still, shrink to 40% on exhale and hold again. Ease the size with smoothstep `t*t*(3-2*t)`.
+- A dot travels clockwise at constant speed along the fixed track. Start at the left end of the straight top edge. Each phase covers one straight segment and its following quarter circle.
+- Start paused at 40%. Tap anywhere to pause or resume. Freeze the square and dot in place while paused and show only `Tap to breathe` below the track. Resume from the same point.
+- Keep the screen on only while running. Pause in onPause.
+- Announce the phase word when it changes. The view's content description is "Box breathing. Tap to start or pause".
 
 ## Design
-- Full-screen background `#0E1116`, edge to edge.
-- Square: fill color `#7FD1B9` at 18% alpha, 3dp stroke `#7FD1B9`, corner radius 28% of its side. Max side = 70% of the shorter screen edge.
-- Text: phase word 28sp, color `#E6EDF3`, system default font, medium weight. Countdown 18sp, color `#7FD1B9`.
-- Works in portrait and landscape, phones and tablets. Dark only.
-- Launcher icon: adaptive vector icon. Background `#0E1116`; foreground a rounded-square outline in `#7FD1B9` inside a smaller filled rounded square. Monochrome layer for themed icons.
+- Center the drawing on an edge-to-edge #0E1116 background. Support portrait and landscape on phones and tablets, dark only.
+- Track side is 62% of the shorter edge capped at 400dp. Draw a 1.5dp #7FD1B9 stroke at 30% opacity. Both squares have a corner radius of 28% of their own side.
+- Draw the breathing square over the track with #7FD1B9 fill at 18% opacity and a 2dp solid #7FD1B9 stroke. Draw the #E6EDF3 dot on top with a 5dp radius.
+- Use centered regular system text with 0.04em letter spacing. Phase word is #E6EDF3 at 28sp capped at 9% of the track side, baseline 1sp above center. Countdown is #7FD1B9 at 18sp, baseline 28sp below center.
+- The one-line paused prompt is #E6EDF3 at 70% opacity, 16sp with its baseline 40dp below the track. Leave the center empty.
+- Adaptive icon with #0E1116 background and a #7FD1B9 rounded outline, inner filled square and dot at the start of the top edge. Share the vector with themed and legacy icons.
 
 ## Tech constraints (to keep it tiny)
 - Plain Java, no Kotlin, **no AndroidX, no dependencies at all**. Framework `android.app.Activity` and one custom `View` drawn with `Canvas`. Animate with `postInvalidateOnAnimation` / `SystemClock.uptimeMillis` (no Animator objects needed).
