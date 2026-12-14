@@ -3,3 +3,5 @@ Tap anywhere to start. Breathe in as the square grows, hold as it stays still, b
 Tap again to pause or resume. The screen stays awake during practice, and the timer pauses when you leave the app.
 
 Inhale works offline in portrait and landscape. It needs no permissions and collects no data.
+
+For general relaxation only. Not a medical device.
