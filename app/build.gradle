@@ -55,3 +55,10 @@ android {
         }
     }
 }
+
+// AGP generates this extra properties entry outside packaging.resources.
+tasks.configureEach { task ->
+    if (task.name == 'packageRelease' && task.hasProperty('appMetadata')) {
+        task.appMetadata.unset()
+    }
+}
