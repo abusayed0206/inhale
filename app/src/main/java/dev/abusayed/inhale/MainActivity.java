@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 
-public final class A extends Activity {
+public final class MainActivity extends Activity {
     private BreathingView breathing;
 
     @Override protected void onCreate(Bundle state) {

@@ -2,3 +2,4 @@
 -allowaccessmodification
 -overloadaggressively
 -renamesourcefileattribute ''
+-keep public class dev.abusayed.inhale.MainActivity { public <init>(); }
