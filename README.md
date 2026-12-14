@@ -1,34 +1,38 @@
 # Inhale
 
-A one-screen box breathing timer for Android 7.0 and newer. Tap to begin.
-Inhale, hold, exhale and hold for four seconds each. The dot traces one side of the track per phase. Tap again to pause or resume.
+Follow a dot around a square for one 16-second breath.
 
-## Screenshot
+<p>
+  <img src="docs/paused.png" width="30%" alt="Paused on the teal start screen">
+  <img src="docs/inhale.png" width="30%" alt="Inhale as the square grows">
+  <img src="docs/exhale.png" width="30%" alt="Exhale as the rose square shrinks">
+</p>
 
-_Screenshot coming soon._
+[`Signed APK · 7,332 bytes`](https://github.com/abusayed0206/inhale/actions/runs/49358015508) · `Android 7+` · `No permissions`
 
-## Size and build
+[Download the latest APK](https://github.com/abusayed0206/inhale/releases/latest) · Google Play coming soon
 
-The [signed 1.0.0 build](https://github.com/abusayed0206/inhale/actions/runs/49354428350)
-measured 5,413 bytes. ECDSA signatures vary slightly in size.
-Each [Actions run](https://github.com/abusayed0206/inhale/actions/workflows/build.yml)
-reports the exact byte count in its job summary.
+## Box breathing
 
-Push to main or open a pull request to build on GitHub Actions. The workflow
-uses Temurin 17, Android SDK 36 and Gradle 8.14.3 to run
-`gradle assembleRelease bundleRelease`. Download the APK and Android App Bundle
-from the **inhale** artifact.
+Tap anywhere to start. Breathe in for four seconds, hold for four, breathe out for four, then hold for four. Tap again to pause or resume in place.
 
-## Signing and updates
+The dot traces one side per phase. The fullscreen background fades from teal to blue, rose and amber just before each change. The square grows and shrinks with your breath.
 
-Google signs the builds installed through Google Play. GitHub APKs use a
-separate P-256 signing key. **GitHub APKs and Play installs cannot update
-each other.** Uninstall the current version before switching sources.
+## Keeping it small
 
-The workflow signs the Play bundle with the RSA upload key using
-`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
-The APK uses `APK_KEYSTORE_BASE64`, `APK_KEYSTORE_PASSWORD` and `APK_KEY_ALIAS`.
-Pull requests and builds missing any secret produce unsigned artifacts.
-Version tags matching `v*` publish signed artifacts to GitHub Releases.
+- One Java activity and one custom Canvas view use only Android framework APIs.
+- R8 shrinks the code and resources. The launcher shares one vector across icon layers.
+- The [packaging tools](tools/) check the DEX instructions after stripping debug data, recompress with Zopfli and remove optional signing padding.
 
-[Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+## Build and signing
+
+[GitHub Actions](.github/workflows/build.yml) builds the APK and Android App Bundle with JDK 17, Gradle 8.14.3 and Android SDK 36. Open a pull request or push to main, then download the **inhale** artifact. Pull requests and builds missing any secret produce unsigned files.
+
+| Artifact | Repository secrets |
+| --- | --- |
+| GitHub APK · EC P-256 | `APK_KEYSTORE_BASE64`, `APK_KEYSTORE_PASSWORD`, `APK_KEY_ALIAS` |
+| Play bundle · RSA upload key | `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` |
+
+Google signs Play installs separately. Uninstall the current version before switching between GitHub and Play.
+
+Inhale collects no data and has no network access. [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
