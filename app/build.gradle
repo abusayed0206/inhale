@@ -2,8 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-def keyFile = System.getenv('INHALE_KEY_FILE')
-
 android {
     namespace 'dev.abusayed.inhale'
     compileSdk 36
@@ -31,23 +29,8 @@ android {
         resourceConfigurations += ['en']
     }
 
-    signingConfigs {
-        if (keyFile) {
-            release {
-                storeFile file(keyFile)
-                storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias System.getenv('KEY_ALIAS')
-                keyPassword System.getenv('KEY_PASSWORD')
-                enableV1Signing = false
-                enableV2Signing = true
-                enableV3Signing = false
-            }
-        }
-    }
-
     buildTypes {
         release {
-            if (keyFile) signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             vcsInfo { include = false }
