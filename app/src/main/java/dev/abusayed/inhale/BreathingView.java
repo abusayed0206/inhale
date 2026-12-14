@@ -21,7 +21,7 @@ final class BreathingView extends View {
 
     private static final int PHASE_MS = 4000;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-    private final float d, sp;
+    private float centerX, centerY, trackLimit, backgroundRadius;
     // Elapsed while paused, uptime of the cycle origin while running.
     private long clock;
     private int announced = -1;
@@ -29,13 +29,17 @@ final class BreathingView extends View {
     BreathingView(Context context) {
         super(context);
         setContentDescription("Box breathing. Tap to start or pause");
-        DisplayMetrics metrics = getResources().getDisplayMetrics();
-        sp = metrics.scaledDensity;
-        d = metrics.density;
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setLetterSpacing(.04f);
         setFocusable(true);
         setClickable(true);
+    }
+
+    @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        centerX = w / 2f;
+        centerY = h / 2f;
+        trackLimit = Math.min(w, h) * .62f;
+        backgroundRadius = .6f * (float) Math.hypot(w, h);
     }
 
     @Override public boolean performClick() {
@@ -64,8 +68,10 @@ final class BreathingView extends View {
         if (phase >= 2) t = 1 - t;
         float growth = t * t * (3 - 2 * t);
 
-        float w = getWidth(), h = getHeight();
-        float max = Math.min(Math.min(w, h) * .62f, 400 * d);
+        // Density can change without a change in pixel dimensions.
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        float d = metrics.density, sp = metrics.scaledDensity;
+        float max = Math.min(trackLimit, 400 * d);
         float edge = max / 2, corner = max * .28f;
         float f = Math.max(0, (time % PHASE_MS - 2800) / 1200f);
         float k = f * f * (3 - 2 * f);                  // same smoothstep as the square
@@ -74,9 +80,9 @@ final class BreathingView extends View {
         int bgOut = mix(PAL[phase * 3 + 1], PAL[next * 3 + 1], k);
         int acc   = mix(PAL[phase * 3 + 2], PAL[next * 3 + 2], k);
         float side = max * (.4f + .6f * growth);
-        canvas.translate(w / 2, h / 2);
+        canvas.translate(centerX, centerY);
         paint.setColor(0xffffffff);
-        paint.setShader(new RadialGradient(0, 0, .6f * (float) Math.hypot(w, h),
+        paint.setShader(new RadialGradient(0, 0, backgroundRadius,
                 bgIn, bgOut, Shader.TileMode.CLAMP));
         canvas.drawPaint(paint);
         float glow = side * .95f;
