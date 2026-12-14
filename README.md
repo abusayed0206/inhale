@@ -1,7 +1,7 @@
 # Inhale
 
 A one-screen box breathing timer for Android 7.0 and newer. Tap to begin.
-Inhale, hold, exhale and hold for four seconds each. Tap again to pause or resume.
+Inhale, hold, exhale and hold for four seconds each. The dot traces one side of the track per phase. Tap again to pause or resume.
 
 ## Screenshot
 
@@ -9,8 +9,8 @@ _Screenshot coming soon._
 
 ## Size and build
 
-The [signed 1.0.0 build](https://github.com/abusayed0206/inhale/actions/runs/49351033062)
-measured 6,116 bytes. ECDSA signatures vary slightly in size.
+The [signed 1.0.0 build](https://github.com/abusayed0206/inhale/actions/runs/49354428350)
+measured 5,413 bytes. ECDSA signatures vary slightly in size.
 Each [Actions run](https://github.com/abusayed0206/inhale/actions/workflows/build.yml)
 reports the exact byte count in its job summary.
 

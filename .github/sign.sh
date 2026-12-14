@@ -8,10 +8,11 @@ printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$work/upload.jks"
 printf '%s' "$APK_KEYSTORE_BASE64" | base64 --decode > "$work/apk.jks"
 unset KEYSTORE_BASE64 APK_KEYSTORE_BASE64
 
-# Keep bundle-level metadata. Only remove the file that would ship in the APK.
+# Fall back to the untouched bundle if removing Gradle metadata fails validation.
 bundle=app/build/outputs/bundle/release/app-release.aab
 cp "$bundle" "$work/small.aab"
-if zip -d "$work/small.aab" base/root/META-INF/com/android/build/gradle/app-metadata.properties &&
+if zip -d "$work/small.aab" base/root/META-INF/com/android/build/gradle/app-metadata.properties \
+    BUNDLE-METADATA/com.android.tools.build.gradle/app-metadata.properties &&
    java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle="$work/small.aab"; then
     cp "$work/small.aab" "$bundle"
 fi
@@ -33,10 +34,13 @@ python .github/repack.py "$work/base.apk" "$work/repacked.apk"
 "$tools/aapt2" optimize --collapse-resource-names --shorten-resource-paths -o "$work/optimized.apk" "$work/base.apk"
 python .github/repack.py "$work/optimized.apk" "$work/candidate.apk"
 stat --format='%n %s bytes' "$work/repacked.apk" "$work/candidate.apk"
+unzip -Z1 "$work/candidate.apk"
 if [[ $(stat -c%s "$work/candidate.apk") -lt $(stat -c%s "$work/repacked.apk") &&
       $(unzip -Z1 "$work/candidate.apk" | grep -c '^res/.*[.]xml$') == 2 ]] &&
    cmp <(unzip -p "$work/base.apk" classes.dex) <(unzip -p "$work/candidate.apk" classes.dex); then
     mv "$work/candidate.apk" "$work/repacked.apk"
+else
+    echo "Kept original resource paths for size and XML compatibility."
 fi
 sign() {
     "$tools/zipalign" -f 4 "$1" "$work/aligned.apk"
