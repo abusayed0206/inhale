@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 12
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -33,6 +34,13 @@ jobs:
           echo 'zopfli==0.2.3.post1 --hash=sha256:9ba214f4f45bec195ee8559651154d3ac2932470b9d91c5715fc29c013349f8c' | python -m pip install --only-binary=:all: --require-hashes -r /dev/stdin
           curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$RUNNER_TEMP/bundletool.jar"
           echo "378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+      - name: Measure previous APK configurations
+        run: |
+          for ref in b08f741 1562443 db07a5f; do
+            mkdir "$RUNNER_TEMP/$ref"
+            git archive "$ref" app settings.gradle build.gradle | tar -x -C "$RUNNER_TEMP/$ref"
+            gradle -p "$RUNNER_TEMP/$ref" assembleRelease
+          done
       - name: Optimize, sign and verify artifacts
         id: build
         shell: bash

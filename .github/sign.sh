@@ -26,6 +26,15 @@ test -n "$fingerprint"
 grep -F "$fingerprint" "$work/cert.txt"
 echo "Verified AAB with RSA upload certificate SHA-256 $fingerprint" >> "$GITHUB_STEP_SUMMARY"
 
+for ref in b08f741 1562443 db07a5f; do
+    python .github/repack.py "$RUNNER_TEMP/$ref/app/build/outputs/apk/release/app-release-unsigned.apk" "$work/$ref.zip"
+    "$tools/zipalign" -f 4 "$work/$ref.zip" "$work/$ref-aligned.zip"
+    java -cp "$tools/lib/apksigner.jar" .github/Sign.java "$work/apk.jks" "$work/$ref-aligned.zip" "$work/$ref.apk"
+    python .github/compact.py "$work/$ref.apk"
+    "$tools/apksigner" verify "$work/$ref.apk"
+    stat --format="$ref %s bytes" "$work/$ref.apk" | tee -a "$GITHUB_STEP_SUMMARY"
+done
+
 dir=app/build/outputs/apk/release
 mv "$dir/app-release-unsigned.apk" "$work/base.apk"
 python .github/repack.py "$work/base.apk" "$work/repacked.apk"
