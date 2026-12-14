@@ -10,7 +10,12 @@ Follow a dot around a square for one 16-second breath.
 
 [`Signed APK · 7,332 bytes`](https://github.com/abusayed0206/inhale/actions/runs/49358015508) · `Android 7+` · `No permissions`
 
-[Download the latest APK](https://github.com/abusayed0206/inhale/releases/latest) · Google Play coming soon
+## Get it
+
+[Download APK](https://github.com/abusayed0206/inhale/releases/latest) · Google Play coming soon
+
+1. To join the closed test, [join the Google Group](https://groups.google.com/g/inhale-testers).
+2. [Opt in on Google Play](https://play.google.com/apps/testing/dev.abusayed.inhale) once the test goes live.
 
 ## Box breathing
 
