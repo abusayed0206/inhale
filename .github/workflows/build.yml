@@ -26,20 +26,39 @@ jobs:
           gradle-version: '8.14.3'
       - name: Build APK and bundle
         id: build
+        shell: bash
         env:
+          APK_KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.APK_KEYSTORE_BASE64 || '' }}
+          APK_KEYSTORE_PASSWORD: ${{ github.event_name == 'push' && secrets.APK_KEYSTORE_PASSWORD || '' }}
+          APK_KEY_ALIAS: ${{ github.event_name == 'push' && secrets.APK_KEY_ALIAS || '' }}
           KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.KEYSTORE_BASE64 || '' }}
           KEYSTORE_PASSWORD: ${{ github.event_name == 'push' && secrets.KEYSTORE_PASSWORD || '' }}
           KEY_ALIAS: ${{ github.event_name == 'push' && secrets.KEY_ALIAS || '' }}
           KEY_PASSWORD: ${{ github.event_name == 'push' && secrets.KEY_PASSWORD || '' }}
         run: |
-          if [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
-            export INHALE_KEY_FILE="$RUNNER_TEMP/inhale.jks"
-            trap 'rm -f "$INHALE_KEY_FILE"' EXIT
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$INHALE_KEY_FILE"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
+          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ||
+                -z "$APK_KEYSTORE_BASE64" || -z "$APK_KEYSTORE_PASSWORD" || -z "$APK_KEY_ALIAS" ]]; then
+            gradle assembleRelease bundleRelease
+            exit 0
           fi
-          unset KEYSTORE_BASE64
-          gradle assembleRelease bundleRelease
+          umask 077
+          upload="$RUNNER_TEMP/upload.jks"
+          apk="$RUNNER_TEMP/apk.jks"
+          trap 'rm -f "$upload" "$apk"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$upload"
+          printf '%s' "$APK_KEYSTORE_BASE64" | base64 --decode > "$apk"
+          unset KEYSTORE_BASE64 APK_KEYSTORE_BASE64
+          INHALE_KEY_FILE="$upload" gradle bundleRelease
+          bundle=(app/build/outputs/bundle/release/*.aab)
+          jarsigner -verify "${bundle[0]}" | tee "$RUNNER_TEMP/bundle.txt"
+          grep -q 'jar verified' "$RUNNER_TEMP/bundle.txt"
+          keytool -printcert -jarfile "${bundle[0]}" | tee "$RUNNER_TEMP/cert.txt"
+          grep -q 'RSA' "$RUNNER_TEMP/cert.txt"
+          fingerprint=$(keytool -list -v -keystore "$upload" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" | awk '/SHA256:/{print $2; exit}')
+          test -n "$fingerprint"
+          grep -F "$fingerprint" "$RUNNER_TEMP/cert.txt"
+          INHALE_KEY_FILE="$apk" KEYSTORE_PASSWORD="$APK_KEYSTORE_PASSWORD" KEY_PASSWORD="$APK_KEYSTORE_PASSWORD" KEY_ALIAS="$APK_KEY_ALIAS" gradle assembleRelease
+          echo "signed=true" >> "$GITHUB_OUTPUT"
       - name: Remove optional signing block padding and verify APK
         if: steps.build.outputs.signed == 'true'
         shell: bash
@@ -49,6 +68,8 @@ jobs:
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$signer" verify --print-certs --verbose app/build/outputs/apk/release/*.apk | tee "$RUNNER_TEMP/verify.txt"
           grep -q 'Verified using v2 scheme .*: true' "$RUNNER_TEMP/verify.txt"
+          grep -q 'key algorithm: EC' "$RUNNER_TEMP/verify.txt"
+          grep -q 'key size (bits): 256' "$RUNNER_TEMP/verify.txt"
           cat "$RUNNER_TEMP/verify.txt" >> "$GITHUB_STEP_SUMMARY"
       - name: Report APK size
         run: |
