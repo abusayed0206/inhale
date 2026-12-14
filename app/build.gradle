@@ -6,6 +6,9 @@ android {
     namespace 'dev.abusayed.inhale'
     compileSdk 36
 
+    androidResources {
+        additionalParameters += ['--no-compile-sdk-metadata']
+    }
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false

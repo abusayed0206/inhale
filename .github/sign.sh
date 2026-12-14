@@ -29,6 +29,15 @@ echo "Verified AAB with RSA upload certificate SHA-256 $fingerprint" >> "$GITHUB
 dir=app/build/outputs/apk/release
 mv "$dir/app-release-unsigned.apk" "$work/base.apk"
 python .github/repack.py "$work/base.apk" "$work/repacked.apk"
+# Only retain shorter resources when Android can still inflate both XML files.
+"$tools/aapt2" optimize --collapse-resource-names --shorten-resource-paths -o "$work/optimized.apk" "$work/base.apk"
+python .github/repack.py "$work/optimized.apk" "$work/candidate.apk"
+stat --format='%n %s bytes' "$work/repacked.apk" "$work/candidate.apk"
+if [[ $(stat -c%s "$work/candidate.apk") -lt $(stat -c%s "$work/repacked.apk") &&
+      $(unzip -Z1 "$work/candidate.apk" | grep -c '^res/.*[.]xml$') == 2 ]] &&
+   cmp <(unzip -p "$work/base.apk" classes.dex) <(unzip -p "$work/candidate.apk" classes.dex); then
+    mv "$work/candidate.apk" "$work/repacked.apk"
+fi
 "$tools/zipalign" -f 4 "$work/repacked.apk" "$work/aligned.apk"
 out="$dir/app-release.apk"
 "$tools/apksigner" sign --v1-signing-enabled false --v2-signing-enabled true \

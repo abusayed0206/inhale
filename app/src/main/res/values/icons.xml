@@ -1,4 +1,4 @@
 <resources>
-    <color name="background">#0E1116</color>
-    <item type="mipmap" name="ic_launcher">@mipmap/breath</item>
+    <item type="drawable" name="c">#0E1116</item>
+    <item type="drawable" name="i">@drawable/b</item>
 </resources>
