@@ -40,10 +40,7 @@ if [[ $(stat -c%s "$work/candidate.apk") -lt $(stat -c%s "$work/repacked.apk") &
 fi
 "$tools/zipalign" -f 4 "$work/repacked.apk" "$work/aligned.apk"
 out="$dir/app-release.apk"
-"$tools/apksigner" sign --v1-signing-enabled false --v2-signing-enabled true \
-    --v3-signing-enabled false --v4-signing-enabled false --ks "$work/apk.jks" \
-    --ks-key-alias "$APK_KEY_ALIAS" --ks-pass env:APK_KEYSTORE_PASSWORD \
-    --key-pass env:APK_KEYSTORE_PASSWORD --out "$out" "$work/aligned.apk"
+java -cp "$tools/lib/apksigner.jar" .github/Sign.java "$work/apk.jks" "$work/aligned.apk" "$out"
 python .github/compact.py "$out"
 "$tools/zipalign" -c 4 "$out"
 "$tools/apksigner" verify --print-certs --verbose "$out" | tee "$work/verify.txt"
