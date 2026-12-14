@@ -1,0 +1,5 @@
+Tap anywhere to start. Breathe in as the square grows, hold as it stays still, breathe out as it shrinks, then hold again. Each phase lasts four seconds. A countdown shows how much time remains.
+
+Tap again to pause or resume. The screen stays awake during practice, and the timer pauses when you leave the app.
+
+Inhale works offline in portrait and landscape. It needs no permissions and collects no data.
