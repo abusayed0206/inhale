@@ -87,7 +87,14 @@ final class BreathingView extends View {
 
         float baseline = -(label.ascent() + label.descent()) / 2;
         if (!running) {
-            canvas.drawText(prompt, 0, baseline, label);
+            int split = prompt.lastIndexOf(' ');
+            if (split > 0 && label.measureText(prompt) > side * .9f) {
+                float gap = label.getTextSize() * .55f;
+                canvas.drawText(prompt, 0, split, 0, baseline - gap, label);
+                canvas.drawText(prompt, split + 1, prompt.length(), 0, baseline + gap, label);
+            } else {
+                canvas.drawText(prompt, 0, baseline, label);
+            }
             return;
         }
         canvas.drawText(phases[phase], 0, baseline - timer.getTextSize() * .65f, label);
