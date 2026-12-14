@@ -9,7 +9,8 @@ _Screenshot coming soon._
 
 ## Size and build
 
-The release APK targets under 20 KB. Each [Actions run](https://github.com/abusayed0206/inhale/actions/workflows/build.yml)
+The [signed 1.0.0 build](https://github.com/abusayed0206/inhale/actions/runs/49349278076)
+measured 9,347 bytes. Each [Actions run](https://github.com/abusayed0206/inhale/actions/workflows/build.yml)
 reports the exact byte count in its job summary.
 
 Push to main or open a pull request to build on GitHub Actions. The workflow

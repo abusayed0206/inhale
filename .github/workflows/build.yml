@@ -53,6 +53,17 @@ jobs:
       - name: Report APK size
         run: |
           {
+            echo '### Version 1.0.0 size measurements'
+            echo '| Change | Signed APK bytes |'
+            echo '| --- | ---: |'
+            echo '| Baseline (a83d5c3) | 11764 |'
+            echo '| Packaging and signing (8edc317) | 11499 |'
+            echo '| Inline cues (17d9373) | 11199 |'
+            echo '| View and timer (44de313) | 11023 |'
+            echo '| Framework theme (1637762) | 10935 |'
+            echo '| Remove padding (35b0dc4) | 9347 |'
+            echo ''
+            echo '### Current artifacts'
             echo '```'
             stat --format='%n weighs %s bytes' app/build/outputs/{apk/release/*.apk,bundle/release/*.aab}
             unzip -lv app/build/outputs/apk/release/*.apk
