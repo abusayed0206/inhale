@@ -14,19 +14,15 @@ final class BreathingView extends View {
     private final Paint square = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint timer = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final String[] phases;
-    private final String prompt;
+    private static final String[] PHASES = {"Inhale", "Hold", "Exhale", "Hold"};
+    private static final String PROMPT = "Tap to start";
     private long started, elapsed;
     private int announced = -1;
     private boolean running;
 
     BreathingView(Context context) {
         super(context);
-        String hold = context.getString(R.string.hold);
-        phases = new String[]{context.getString(R.string.app_name), hold,
-                context.getString(R.string.exhale), hold};
-        prompt = context.getString(R.string.start);
-        setContentDescription(context.getString(R.string.description));
+        setContentDescription("Box breathing. Tap to start or pause");
         setBackgroundColor(context.getColor(R.color.background));
         square.setColor(context.getColor(R.color.mint));
         square.setStrokeWidth(3 * getResources().getDisplayMetrics().density);
@@ -87,21 +83,20 @@ final class BreathingView extends View {
 
         float baseline = -(label.ascent() + label.descent()) / 2;
         if (!running) {
-            int split = prompt.lastIndexOf(' ');
-            if (split > 0 && label.measureText(prompt) > side * .9f) {
+            if (label.measureText(PROMPT) > side * .9f) {
                 float gap = label.getTextSize() * .55f;
-                canvas.drawText(prompt, 0, split, 0, baseline - gap, label);
-                canvas.drawText(prompt, split + 1, prompt.length(), 0, baseline + gap, label);
+                canvas.drawText("Tap to", 0, baseline - gap, label);
+                canvas.drawText("start", 0, baseline + gap, label);
             } else {
-                canvas.drawText(prompt, 0, baseline, label);
+                canvas.drawText(PROMPT, 0, baseline, label);
             }
             return;
         }
-        canvas.drawText(phases[phase], 0, baseline - timer.getTextSize() * .65f, label);
+        canvas.drawText(PHASES[phase], 0, baseline - timer.getTextSize() * .65f, label);
         canvas.drawText(COUNT[offset / 1000], 0, label.getTextSize(), timer);
         if (phase != announced) {
             announced = phase;
-            announceForAccessibility(phases[phase]);
+            announceForAccessibility(PHASES[phase]);
         }
         postInvalidateOnAnimation();
     }
