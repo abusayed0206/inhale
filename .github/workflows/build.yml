@@ -53,10 +53,11 @@ jobs:
           jarsigner -verify "${bundle[0]}" | tee "$RUNNER_TEMP/bundle.txt"
           grep -q 'jar verified' "$RUNNER_TEMP/bundle.txt"
           keytool -printcert -jarfile "${bundle[0]}" | tee "$RUNNER_TEMP/cert.txt"
-          grep -q 'RSA' "$RUNNER_TEMP/cert.txt"
-          fingerprint=$(keytool -list -v -keystore "$upload" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" | awk '/SHA256:/{print $2; exit}')
+          grep -q '4096-bit RSA key' "$RUNNER_TEMP/cert.txt"
+          fingerprint=$(keytool -list -v -keystore "$upload" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" | awk '/SHA256:/{print $2}')
           test -n "$fingerprint"
           grep -F "$fingerprint" "$RUNNER_TEMP/cert.txt"
+          echo "Verified AAB with RSA upload certificate SHA-256 $fingerprint" >> "$GITHUB_STEP_SUMMARY"
           INHALE_KEY_FILE="$apk" KEYSTORE_PASSWORD="$APK_KEYSTORE_PASSWORD" KEY_PASSWORD="$APK_KEYSTORE_PASSWORD" KEY_ALIAS="$APK_KEY_ALIAS" gradle assembleRelease
           echo "signed=true" >> "$GITHUB_OUTPUT"
       - name: Remove optional signing block padding and verify APK
@@ -83,6 +84,10 @@ jobs:
             echo '| View and timer (44de313) | 11023 |'
             echo '| Framework theme (1637762) | 10935 |'
             echo '| Remove padding (35b0dc4) | 9347 |'
+            echo '| P-256 signing (ec73e03) | 7448 |'
+            echo '| Simplified drawing and prompt (59afea3) | 7121 |'
+            echo '| Minimal manifest (a26dcb6) | 7088 |'
+            echo '| Shared vector and inline resources (bb9f1f7) | 6116 |'
             echo ''
             echo '### Current artifacts'
             echo '```'

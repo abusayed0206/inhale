@@ -9,8 +9,9 @@ _Screenshot coming soon._
 
 ## Size and build
 
-The [signed 1.0.0 build](https://github.com/abusayed0206/inhale/actions/runs/49349278076)
-measured 9,347 bytes. Each [Actions run](https://github.com/abusayed0206/inhale/actions/workflows/build.yml)
+The [signed 1.0.0 build](https://github.com/abusayed0206/inhale/actions/runs/49351033062)
+measured 6,116 bytes. ECDSA signatures vary slightly in size.
+Each [Actions run](https://github.com/abusayed0206/inhale/actions/workflows/build.yml)
 reports the exact byte count in its job summary.
 
 Push to main or open a pull request to build on GitHub Actions. The workflow
@@ -18,9 +19,16 @@ uses Temurin 17, Android SDK 36 and Gradle 8.14.3 to run
 `gradle assembleRelease bundleRelease`. Download the APK and Android App Bundle
 from the **inhale** artifact.
 
-Push builds sign when the repository has all four secrets `KEYSTORE_BASE64`,
-`KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Pull requests and builds
-without those secrets produce unsigned artifacts. Version tags matching `v*`
-publish signed artifacts to GitHub Releases.
+## Signing and updates
+
+Google signs the builds installed through Google Play. GitHub APKs use a
+separate P-256 signing key. **GitHub APKs and Play installs cannot update
+each other.** Uninstall the current version before switching sources.
+
+The workflow signs the Play bundle with the RSA upload key using
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
+The APK uses `APK_KEYSTORE_BASE64`, `APK_KEYSTORE_PASSWORD` and `APK_KEY_ALIAS`.
+Pull requests and builds missing any secret produce unsigned artifacts.
+Version tags matching `v*` publish signed artifacts to GitHub Releases.
 
 [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
