@@ -25,7 +25,10 @@ def repack(source, dest):
         out.writestr("resources.arsc", src.read("resources.arsc"))
         for name in names:
             if name != "META-INF/com/android/build/gradle/app-metadata.properties":
-                out.writestr(name, src.read(name), zipfile.ZIP_DEFLATED)
+                data = src.read(name)
+                if name == "classes.dex" and len(sys.argv) == 4:
+                    data = Path(sys.argv[3]).read_bytes()
+                out.writestr(name, data, zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(dest) as check:
         assert check.testzip() is None
 

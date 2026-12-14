@@ -26,15 +26,6 @@ test -n "$fingerprint"
 grep -F "$fingerprint" "$work/cert.txt"
 echo "Verified AAB with RSA upload certificate SHA-256 $fingerprint" >> "$GITHUB_STEP_SUMMARY"
 
-for ref in b08f741 1562443 db07a5f; do
-    python .github/repack.py "$RUNNER_TEMP/$ref/app/build/outputs/apk/release/app-release-unsigned.apk" "$work/$ref.zip"
-    "$tools/zipalign" -f 4 "$work/$ref.zip" "$work/$ref-aligned.zip"
-    java -cp "$tools/lib/apksigner.jar" .github/Sign.java "$work/apk.jks" "$work/$ref-aligned.zip" "$work/$ref.apk"
-    python .github/compact.py "$work/$ref.apk"
-    "$tools/apksigner" verify "$work/$ref.apk"
-    stat --format="$ref %s bytes" "$work/$ref.apk" | tee -a "$GITHUB_STEP_SUMMARY"
-done
-
 dir=app/build/outputs/apk/release
 mv "$dir/app-release-unsigned.apk" "$work/base.apk"
 python .github/repack.py "$work/base.apk" "$work/repacked.apk"
@@ -47,11 +38,22 @@ if [[ $(stat -c%s "$work/candidate.apk") -lt $(stat -c%s "$work/repacked.apk") &
    cmp <(unzip -p "$work/base.apk" classes.dex) <(unzip -p "$work/candidate.apk" classes.dex); then
     mv "$work/candidate.apk" "$work/repacked.apk"
 fi
-"$tools/zipalign" -f 4 "$work/repacked.apk" "$work/aligned.apk"
+sign() {
+    "$tools/zipalign" -f 4 "$1" "$work/aligned.apk"
+    java -cp "$tools/lib/apksigner.jar" .github/Sign.java "$work/apk.jks" "$work/aligned.apk" "$2"
+    python .github/compact.py "$2"
+    "$tools/zipalign" -c 4 "$2"
+}
 out="$dir/app-release.apk"
-java -cp "$tools/lib/apksigner.jar" .github/Sign.java "$work/apk.jks" "$work/aligned.apk" "$out"
-python .github/compact.py "$out"
-"$tools/zipalign" -c 4 "$out"
+sign "$work/repacked.apk" "$out"
+python .github/repack.py "$work/repacked.apk" "$work/stripped.apk" "$RUNNER_TEMP/smali/classes.dex"
+sign "$work/stripped.apk" "$work/small.apk"
+original=$(stat -c%s "$out")
+stripped=$(stat -c%s "$work/small.apk")
+echo "Signed DEX comparison $original bytes before, $stripped bytes after" | tee -a "$GITHUB_STEP_SUMMARY"
+if (( original - stripped >= 100 )); then
+    mv "$work/small.apk" "$out"
+fi
 "$tools/apksigner" verify --print-certs --verbose "$out" | tee "$work/verify.txt"
 grep -q 'Verified using v2 scheme .*: true' "$work/verify.txt"
 grep -q 'key algorithm: EC' "$work/verify.txt"
