@@ -1,7 +1,6 @@
 package dev.abusayed.inhale;
 
 import android.app.Activity;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.View;
 
@@ -10,7 +9,6 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setBackgroundDrawable(new ColorDrawable(getColor(R.color.background)));
         getWindow().setStatusBarColor(0);
         getWindow().setNavigationBarColor(0);
         getWindow().getDecorView().setSystemUiVisibility(

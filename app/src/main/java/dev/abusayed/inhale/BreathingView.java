@@ -5,33 +5,28 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.os.SystemClock;
-import android.util.TypedValue;
+import android.util.DisplayMetrics;
 import android.view.View;
 
 final class BreathingView extends View {
     private static final int PHASE_MS = 4000;
     private final Paint square = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint timer = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final String[] PHASES = {"Inhale", "Hold", "Exhale", "Hold"};
+    private final float sp;
     private static final String PROMPT = "Tap to start";
     // Elapsed while paused, uptime of the cycle origin while running.
     private long clock;
     private int announced = -1;
-    private boolean running;
 
     BreathingView(Context context) {
         super(context);
         setContentDescription("Box breathing. Tap to start or pause");
-        square.setColor(context.getColor(R.color.mint));
-        square.setStrokeWidth(3 * getResources().getDisplayMetrics().density);
+        setBackgroundColor(context.getColor(R.color.background));
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        sp = metrics.scaledDensity;
+        square.setStrokeWidth(3 * metrics.density);
         label.setTextAlign(Paint.Align.CENTER);
-        label.setColor(0xffe6edf3);
         label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        label.setTextSize(sp(28));
-        timer.setTextAlign(Paint.Align.CENTER);
-        timer.setColor(square.getColor());
-        timer.setTextSize(sp(18));
         setFocusable(true);
         setClickable(true);
     }
@@ -42,60 +37,51 @@ final class BreathingView extends View {
         return true;
     }
 
-    private float sp(int size) {
-        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size,
-                getResources().getDisplayMetrics());
-    }
-
     void pause() {
-        if (running) toggle();
+        if (getKeepScreenOn()) toggle();
     }
 
     private void toggle() {
         clock = SystemClock.uptimeMillis() - clock;
-        running = !running;
         announced = -1;
-        setKeepScreenOn(running);
+        setKeepScreenOn(!getKeepScreenOn());
         invalidate();
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        long time = running ? SystemClock.uptimeMillis() - clock : 0;
-        int phase = (int) (time / PHASE_MS % 4);
-        int offset = (int) (time % PHASE_MS);
-        float growth = 0;
-        if (phase == 1) growth = 1;
-        if (phase == 0 || phase == 2) {
-            growth = (float) (0.5 - 0.5 * Math.cos(Math.PI * offset / PHASE_MS));
-            if (phase == 2) growth = 1 - growth;
-        }
+        boolean running = getKeepScreenOn();
+        int time = running ? (int) ((SystemClock.uptimeMillis() - clock) % 16000) : 0;
+        int phase = time / PHASE_MS;
+        int second = time % PHASE_MS / 1000;
+        float t = Math.min(1f, (time % 8000) / 4000f);
+        if (phase >= 2) t = 1 - t;
+        float growth = t * t * (3 - 2 * t);
 
         float side = Math.min(getWidth(), getHeight()) * .7f * (.4f + .6f * growth);
         float half = side / 2, radius = side * .28f;
         canvas.translate(getWidth() / 2f, getHeight() / 2f);
         square.setStyle(Paint.Style.FILL);
-        square.setAlpha(46);
+        square.setColor(0x2e7fd1b9);
         canvas.drawRoundRect(-half, -half, half, half, radius, radius, square);
         square.setStyle(Paint.Style.STROKE);
-        square.setAlpha(255);
+        square.setColor(0xff7fd1b9);
         canvas.drawRoundRect(-half, -half, half, half, radius, radius, square);
 
-        float baseline = -(label.ascent() + label.descent()) / 2;
+        label.setColor(0xffe6edf3);
         if (!running) {
-            if (label.measureText(PROMPT) > side * .9f) {
-                float gap = label.getTextSize() * .55f;
-                canvas.drawText("Tap to", 0, baseline - gap, label);
-                canvas.drawText("start", 0, baseline + gap, label);
-            } else {
-                canvas.drawText(PROMPT, 0, baseline, label);
-            }
+            label.setTextSize(Math.min(18 * sp, side / 6));
+            canvas.drawText(PROMPT, 0, -(label.ascent() + label.descent()) / 2, label);
             return;
         }
-        canvas.drawText(PHASES[phase], 0, baseline - timer.getTextSize() * .65f, label);
-        canvas.drawText("4321", offset / 1000, offset / 1000 + 1, 0, label.getTextSize(), timer);
+        String word = phase == 0 ? "Inhale" : phase == 2 ? "Exhale" : "Hold";
+        label.setTextSize(28 * sp);
+        canvas.drawText(word, 0, -sp, label);
+        label.setColor(0xff7fd1b9);
+        label.setTextSize(18 * sp);
+        canvas.drawText("4321", second, second + 1, 0, 28 * sp, label);
         if (phase != announced) {
             announced = phase;
-            announceForAccessibility(PHASES[phase]);
+            announceForAccessibility(word);
         }
         postInvalidateOnAnimation();
     }
