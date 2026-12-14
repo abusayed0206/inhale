@@ -71,6 +71,8 @@ jobs:
             echo '| Configuration | Bytes |'
             echo '| --- | ---: |'
             echo '| Original (faf965d) | 5414 |'
+            echo '| MainActivity with short icon names (701875e) | 5424 |'
+            echo '| MainActivity with descriptive icon names (753b9e0) | 5450 |'
             echo ''
             echo '```'
             unzip -lv app/build/outputs/apk/release/*.apk

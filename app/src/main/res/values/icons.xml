@@ -1,4 +1,4 @@
 <resources>
-    <item type="drawable" name="background">#0E1116</item>
-    <item type="drawable" name="ic_launcher">@drawable/breath</item>
+    <item type="drawable" name="c">#0E1116</item>
+    <item type="drawable" name="i">@drawable/b</item>
 </resources>

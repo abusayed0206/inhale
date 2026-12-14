@@ -2,7 +2,7 @@
 # Sign the Play bundle and sideload APK separately because they use different keys.
 set -euo pipefail
 umask 077
-tools=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")
+sdk_tools=$(dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$work/upload.jks"
@@ -33,10 +33,10 @@ mv "$dir/app-release-unsigned.apk" "$work/base.apk"
 python tools/repack.py "$work/base.apk" "$work/repacked.apk"
 
 sign() {
-    "$tools/zipalign" -f 4 "$1" "$work/aligned.apk"
-    java -cp "$tools/lib/apksigner.jar" tools/Sign.java "$work/apk.jks" "$work/aligned.apk" "$2"
+    "$sdk_tools/zipalign" -f 4 "$1" "$work/aligned.apk"
+    java -cp "$sdk_tools/lib/apksigner.jar" tools/Sign.java "$work/apk.jks" "$work/aligned.apk" "$2"
     python tools/compact.py "$2"
-    "$tools/zipalign" -c 4 "$2"
+    "$sdk_tools/zipalign" -c 4 "$2"
 }
 out="$dir/app-release.apk"
 sign "$work/repacked.apk" "$out"
@@ -48,7 +48,7 @@ echo "Signed DEX comparison $original bytes before, $stripped bytes after" | tee
 if (( original - stripped >= 100 )); then
     mv "$work/small.apk" "$out"
 fi
-"$tools/apksigner" verify --print-certs --verbose "$out" | tee "$work/verify.txt"
+"$sdk_tools/apksigner" verify --print-certs --verbose "$out" | tee "$work/verify.txt"
 grep -q 'Verified using v2 scheme .*: true' "$work/verify.txt"
 grep -q 'key algorithm: EC' "$work/verify.txt"
 grep -q 'key size (bits): 256' "$work/verify.txt"

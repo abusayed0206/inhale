@@ -6,6 +6,8 @@ android {
     namespace 'dev.abusayed.inhale'
     compileSdk 36
 
+    // Keep b, c and i short. MainActivity plus descriptive icon names added
+    // 36 signed APK bytes over the original build, above our 30-byte budget.
     androidResources {
         additionalParameters += ['--no-compile-sdk-metadata']
     }
