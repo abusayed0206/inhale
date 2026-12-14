@@ -8,6 +8,20 @@ android {
     namespace 'dev.abusayed.inhale'
     compileSdk 36
 
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    buildFeatures {
+        buildConfig = false
+        resValues = false
+    }
+    packaging {
+        resources {
+            excludes += ['META-INF/**', 'kotlin/**', '**.properties', 'DebugProbesKt.bin']
+        }
+    }
+
     defaultConfig {
         applicationId 'dev.abusayed.inhale'
         minSdk 24
@@ -24,6 +38,9 @@ android {
                 storePassword System.getenv('KEYSTORE_PASSWORD')
                 keyAlias System.getenv('KEY_ALIAS')
                 keyPassword System.getenv('KEY_PASSWORD')
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = false
             }
         }
     }
@@ -33,6 +50,7 @@ android {
             if (keyFile) signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
+            vcsInfo { include = false }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

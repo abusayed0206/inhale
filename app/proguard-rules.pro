@@ -1,1 +1,4 @@
-# No additional keep rules required.
+-repackageclasses ''
+-allowaccessmodification
+-overloadaggressively
+-renamesourcefileattribute ''
