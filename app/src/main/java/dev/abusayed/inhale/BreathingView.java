@@ -10,13 +10,13 @@ import android.view.View;
 
 final class BreathingView extends View {
     private static final int PHASE_MS = 4000;
-    private static final String[] COUNT = {"4", "3", "2", "1"};
     private final Paint square = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint timer = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final String[] PHASES = {"Inhale", "Hold", "Exhale", "Hold"};
     private static final String PROMPT = "Tap to start";
-    private long started, elapsed;
+    // Elapsed while paused, uptime of the cycle origin while running.
+    private long clock;
     private int announced = -1;
     private boolean running;
 
@@ -27,23 +27,20 @@ final class BreathingView extends View {
         square.setColor(context.getColor(R.color.mint));
         square.setStrokeWidth(3 * getResources().getDisplayMetrics().density);
         label.setTextAlign(Paint.Align.CENTER);
-        label.setColor(context.getColor(R.color.text));
+        label.setColor(0xffe6edf3);
         label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         label.setTextSize(sp(28));
         timer.setTextAlign(Paint.Align.CENTER);
         timer.setColor(square.getColor());
         timer.setTextSize(sp(18));
         setFocusable(true);
-        setOnClickListener(v -> {
-            if (running) {
-                pause();
-            } else {
-                started = SystemClock.uptimeMillis() - elapsed;
-                running = true;
-                setKeepScreenOn(true);
-                invalidate();
-            }
-        });
+        setClickable(true);
+    }
+
+    @Override public boolean performClick() {
+        super.performClick();
+        toggle();
+        return true;
     }
 
     private float sp(int size) {
@@ -52,16 +49,19 @@ final class BreathingView extends View {
     }
 
     void pause() {
-        if (!running) return;
-        elapsed = SystemClock.uptimeMillis() - started;
-        running = false;
+        if (running) toggle();
+    }
+
+    private void toggle() {
+        clock = SystemClock.uptimeMillis() - clock;
+        running = !running;
         announced = -1;
-        setKeepScreenOn(false);
+        setKeepScreenOn(running);
         invalidate();
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        long time = running ? SystemClock.uptimeMillis() - started : 0;
+        long time = running ? SystemClock.uptimeMillis() - clock : 0;
         int phase = (int) (time / PHASE_MS % 4);
         int offset = (int) (time % PHASE_MS);
         float growth = 0;
@@ -93,7 +93,7 @@ final class BreathingView extends View {
             return;
         }
         canvas.drawText(PHASES[phase], 0, baseline - timer.getTextSize() * .65f, label);
-        canvas.drawText(COUNT[offset / 1000], 0, label.getTextSize(), timer);
+        canvas.drawText("4321", offset / 1000, offset / 1000 + 1, 0, label.getTextSize(), timer);
         if (phase != announced) {
             announced = phase;
             announceForAccessibility(PHASES[phase]);
